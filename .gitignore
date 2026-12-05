@@ -1,0 +1,14 @@
+.DS_Store
+.idea
+.importjs.js
+test/
+node_modules/
+.vscode/
+coverage/
+spec/es5TestBundle.js
+.env
+dist
+index.html
+index.js
+todo.md
+/backlog/tasks/
