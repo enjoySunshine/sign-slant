@@ -580,8 +580,9 @@ describe('Matrix.js', () => {
         ).toEqual({
           scaleX: -5,
           scaleY: -5,
+          // A single scalar skew angle is skewX only: the y-skew slot stays 0
           skewX: 5,
-          skewY: 5,
+          skewY: 0,
           shear: 0,
           theta: 0,
           rx: 5,
@@ -593,6 +594,24 @@ describe('Matrix.js', () => {
           px: 5,
           py: 5
         })
+      })
+
+      it('keeps the y-skew slot at 0 for a single scalar skew angle', () => {
+        expect(Matrix.formatTransforms({ skew: 45 })).toEqual(
+          objectContaining({ skewX: 45, skewY: 0 })
+        )
+      })
+
+      it('maps a skew array to skewX and skewY independently', () => {
+        expect(Matrix.formatTransforms({ skew: [45, 10] })).toEqual(
+          objectContaining({ skewX: 45, skewY: 10 })
+        )
+      })
+
+      it('honours an explicit skewY without a scalar skew', () => {
+        expect(
+          Matrix.formatTransforms({ skewY: 50, origin: [150, 150] })
+        ).toEqual(objectContaining({ skewX: 0, skewY: 50 }))
       })
 
       it('respects flip=x', () => {

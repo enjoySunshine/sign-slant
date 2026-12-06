@@ -18,6 +18,10 @@ export default class Matrix {
     const flipBoth = o.flip === 'both' || o.flip === true
     const flipX = o.flip && (flipBoth || o.flip === 'x') ? -1 : 1
     const flipY = o.flip && (flipBoth || o.flip === 'y') ? -1 : 1
+    // A single scalar skew angle is the CSS/SVG `skew(angle)` form: it shears
+    // along the x axis only (matrix slot c = tan(angle)). The y-skew slot b
+    // stays 0. Pass an array [skewX, skewY] (or skewY explicitly) for a
+    // non-uniform skew.
     const skewX =
       o.skew && o.skew.length
         ? o.skew[0]
@@ -30,7 +34,7 @@ export default class Matrix {
       o.skew && o.skew.length
         ? o.skew[1]
         : isFinite(o.skew)
-          ? o.skew
+          ? 0
           : isFinite(o.skewY)
             ? o.skewY
             : 0

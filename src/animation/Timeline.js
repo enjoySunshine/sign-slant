@@ -108,13 +108,22 @@ export default class Timeline extends EventTarget {
     // last start time to chain animations directly
 
     let absoluteStartTime = 0
-    const endTime = this.getEndTime()
     delay = delay || 0
+
+    // Chaining ('last'/'after') continues after the longest segment that is
+    // already on the timeline, not after the most recently registered runner.
+    // A short segment pinned to time 0 (for example a 200ms y move scheduled
+    // between two 1000ms x moves) must not make the next chained segment start
+    // when that short segment ends; it waits for the longer preceding segment.
+    // With no runners yet the chain starts from the current timeline time.
+    const chainEndTime = this._runners.length
+      ? this.getEndTimeOfTimeline()
+      : this._time
 
     // Work out when to start the animation
     if (when == null || when === 'last' || when === 'after') {
-      // Take the last time and increment
-      absoluteStartTime = endTime
+      // Take the end of the longest scheduled segment and increment
+      absoluteStartTime = chainEndTime
     } else if (when === 'absolute' || when === 'start') {
       absoluteStartTime = delay
       delay = 0
